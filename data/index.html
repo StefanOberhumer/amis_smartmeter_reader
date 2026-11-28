@@ -906,8 +906,8 @@
               Überarbeitung des Speichern von Reboots ausgelöst durch Ausnahmen.<br>
               Daten von der seriellen Schnittstelle werden öfters abgeholt, um Overflows zu vermeiden.<br>
               <h3>Version 1.6.9</h3>
-              Upgrade ESPAsyncWebServer von 3.6.0 to 3.6.2.<br>
-              Korrektur Import historischer Viertelstundenhöchstverbrauchswerte: Der Siemens Zähler speichert die Höstwerte mit Ende der Viertelstunde, AMIS-Leser jedoch mit dem Beginn.<br>
+              Upgrade ESPAsyncWebServer von 3.6.0 auf 3.6.2.<br>
+              Korrektur Import historischer Viertelstundenhöchstverbrauchswerte: Der Siemens Zähler speichert die Höchstwerte mit Ende der Viertelstunde, AMIS-Leser jedoch mit dem Beginn.<br>
               <h3>Version 1.6.8</h3>
               Verbesserung Webseite, siehe auch <a href="https://github.com/mgerhard74/amis_smartmeter_reader/pull/80">PR #80</a> (Danke Klaus)<br>
               <h3>Version 1.6.7</h3>
@@ -928,7 +928,7 @@
               Update ArduinoJson von 6.21.5 auf 6.21.6.<br>
               <h3>Version 1.6.5</h3>
               Weitere Stabilitätsverbesserungen eingefügt.<br>
-              Upload des littelfs entfernt (wird nicht mehr benötigt).<br>
+              Upload des LittleFs entfernt (wird nicht mehr benötigt).<br>
               Alle Webzugriffe honorieren nun Username/Passwort.<br>
               Falls noch keine Uhrzeit gesetzt ist, wird diese beim Webzugriff mit der des Browsers synchronisiert.<br>
               Höchster Viertelstundenverbrauch aktuelles Monat und Vormonat:<br>
@@ -943,7 +943,7 @@
               Fix für Internetausfall in Verbindung mit aktivem Thingspeak Upload <a href="https://github.com/mgerhard74/amis_smartmeter_reader/issues/64">Issue #64</a><br>
               <h3>Version 1.6.1</h3>
               Logging verringert:<br>
-              - Uhrzeitsyncronisation wird nur geloggt, wenn Differenz größer als eine Sekunde.<br>
+              - Uhrzeitsynchronisation wird nur geloggt, wenn Differenz größer als eine Sekunde.<br>
               - MQTT, ThingSpeak und WiFi: Es werden nur 2 Fehlversuche im Log protokolliert.<br>
               <h3>Version 1.6.0</h3>
               Fix von <a href="https://github.com/mgerhard74/amis_smartmeter_reader/issues/57">Issue #57</a>: MQTT Connection unstable since 1.5.9<br>
@@ -959,17 +959,17 @@
               Wifi, MQTT und ThingSpeak: Verbindungsversuche werden nach 3 Fehlschlägen nicht mehr protokolliert.<br>
               ThingSpeak Upload prüft vor dem Senden jetzt wirklich, ob überhaupt eine Netzwerkverbindung besteht. ;-)<br>
               Shellysimulator wird vor einem Reboot bzw während eines Updates gestoppt.<br>
-              Systemaufraufe ausgelagert, um den internen Speicher und Stack zu schonen. Das sollte mehr Stabilität bringen.<br>
+              Systemaufrufe ausgelagert, um den internen Speicher und Stack zu schonen. Das sollte mehr Stabilität bringen.<br>
               Detailanzeige Speicher- und Stackverbrauch im Developer-Mode.<br>
               Update ArduinoJson von 5.13.4 auf 6.21.1.<br>
               Update AsyncMqttClient auf die aktuelle development Version.<br>
               <h3>Version 1.5.8</h3>
               Im AP-Modus (wenn Jumper gesetzt), wird nun zumindest der AMIS-Key gelesen, damit der Zähler auch einfach "nur" im AP-Modus betrieben werden kann.<br>
-              Webserverdateien werden direkt aus der Firmware übertragen und nicht mehr im Filesystem abgelegt. Das sollte Probleme mit dem Bowser Cache beseitigen.<br>
+              Webserverdateien werden direkt aus der Firmware übertragen und nicht mehr im Filesystem abgelegt. Das sollte Probleme mit dem Browser Cache beseitigen.<br>
               Bei der WiFi Verbindung kann der Kanal gewählt werden.<br>
               In der Auflistung vorhandener WLANs werden die MAC Adressen der Gegenstelle (BSSID) angezeigt.<br>
               Anzeige des Logs verbessert. Ev Browsercache löschen notwendig.<br>
-              Zählersyncronisation verbessert.<br>
+              Zählersynchronisation verbessert.<br>
               MQTT Verbindungsversuche nur wenn WiFi Verbindung vorhanden.<br>
               ThingSpeak Upload prüft vor dem Senden, ob überhaupt eine Netzwerkverbindung besteht.<br>
               Zur besseren Fehleranalyse werden mehr Exceptioninformationen gespeichert.<br>
@@ -1046,7 +1046,7 @@
               Ein Verbraucher kann nun direkt über eine Wifi Steckdose geschalten werden. Die Steckdose muss über einen http Aufruf schaltbar sein - zB Tasmota kompatible Steckdosen.<br>
               zB: Verbraucher hat 500Watt Leistungsaufnahme. "Ein" unter -500Watt (Einspeisung), "Aus" über 10Watt (Bezug). Schaltvorgang alle 5sec.<br>
               <h3>Version 1.2.9</h3>
-              Per ModbusTCP kann nur auch direkt die Adresse 40097 für den Saldo (32Bit sw. float) abgefragt werden.<br>
+              Per ModbusTCP kann nun auch direkt die Adresse 40097 für den Saldo (32Bit sw. float) abgefragt werden.<br>
               <h3>Version 1.2.8</h3>
               Diverse kleine Verbesserungen (Webserverzugriff). Details auf Github (<a href="https://github.com/mgerhard74/amis_smartmeter_reader/pull/2">pull request #2</a>) <br>
               <h3>Version 1.2.7</h3>
@@ -1072,9 +1072,9 @@
               <h3>Version 1.2.3</h3>
               Verbesserungen der Datenauswertung:<br>
               Der Saldo (Bezug - Lieferung) wird in der Grafik dargestellt. Diese Berechnung funktioniert auch für ältere Daten, da sie erst zur Laufzeit durchgeführt wird.<br>
-              Das Rest-API wurde um diesen Saldo erweitert, was für Anwendungen die den Überschuß benötigen vorteilhaft ist. Siehe Einstellungen/Algemein.
+              Das Rest-API wurde um diesen Saldo erweitert, was für Anwendungen die den Überschuß benötigen vorteilhaft ist. Siehe Einstellungen/Allgemein.
               <h3>Version 1.2.2</h3>
-              ThingsPeak ändert wieder einmal sein API, MQTT wird auf Secure MQTT umgestellt. Da der dafür notwendige Aufwand für einen ESP8266 ziemlich hoch ist, werden die Daten jetzt per HTTP gesendet.
+              ThingSpeak ändert wieder einmal sein API, MQTT wird auf Secure MQTT umgestellt. Da der dafür notwendige Aufwand für einen ESP8266 ziemlich hoch ist, werden die Daten jetzt per HTTP gesendet.
               Kleine Bugs behoben.
               Update betrifft firmware.bin, index.html.
               <br>
@@ -1109,7 +1109,7 @@
               Wenn das Modul selbst als Access-Point auftritt (Jumper gesetzt), blinkt die LED. Die Netzwerkkennung (SSID) ist dann "ESP8266_AP",
               die Verbindung kann unter 192.168.4.1 aufgebaut werden.<br>
               <h3>Version 1.1.0</h3>
-              Der Datenabruf von ThingSpeak musste geändert werden, weil die bisherige Methhode mit jsonp nicht mehr unterstützt wird.
+              Der Datenabruf von ThingSpeak musste geändert werden, weil die bisherige Methode mit jsonp nicht mehr unterstützt wird.
               Durch die Änderung des API können sehr restriktive Webbrowser u.U. keine Daten mehr abrufen.<br>
               Die gesamte Oberfläche wurde neu gestaltet, im Hintergrund laufen jetzt alle Vorgänge asynchron ab. Die Betriebssicherheit
               sollte dadurch noch besser werden.
