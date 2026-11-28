@@ -165,11 +165,19 @@ bool WebserverWsDataClass::queueClientRequest(const char *json, AsyncWebSocketCl
     return false;
 }
 
-
+#define WSDATA_MAX_REQUEST_LEN      4096
 void WebserverWsDataClass::onWebsocketEvent(AsyncWebSocket* server, AsyncWebSocketClient* client, AwsEventType type, void* arg, uint8_t* data, size_t len)
 {
     if (type == WS_EVT_ERROR) {
         LOGF_VP("Error: WebSocket[%s][%u] error(%u): %s", server->url(), client->id(), *((uint16_t *) arg), (char *) data);
+        return;
+    }
+
+    if (type == WS_EVT_DISCONNECT) {
+        if (client->_tempObject) {
+            free(client->_tempObject);
+            client->_tempObject = nullptr;
+        }
         return;
     }
 
@@ -178,42 +186,38 @@ void WebserverWsDataClass::onWebsocketEvent(AsyncWebSocket* server, AsyncWebSock
         uint64_t index = info->index;
         uint64_t infolen = info->len;
 
-        if (!infolen) {
-            return;
-        }
-
-        if (info->final && info->index == 0 && infolen == len) {
-            //the whole message is in a single frame and we got all of it's data
-            _clientRequest_t request;
-            request.requestData = (char *) malloc(infolen + 1);
-            if (request.requestData && infolen) {
-                request.clientId = client->id();
-                memcpy(request.requestData, data, len);
-                request.requestData[len] = 0;
-                request.requestLen = infolen;
-                if (!_clientRequests.push(request)) {
-                    LOG_EP("JSON-Request queue full!");
-                    free(request.requestData);
-                }
-            }
-            SYSTEMMONITOR_STAT();
-            return;
-        }
-
-        //message is comprised of multiple frames or the frame is split into multiple packets
-        if (index == 0) {
-            if (info->num == 0 && client->_tempObject == nullptr) {
-                client->_tempObject = malloc(infolen + 1);
-            } else {
+        // Nachricht aus mehreren WS-Frames: nicht unterstützt -> verwerfen
+        if (!info->final || info->num != 0 || infolen == 0 || infolen > WSDATA_MAX_REQUEST_LEN) {
+            if (client->_tempObject) {
+                free(client->_tempObject);
                 client->_tempObject = nullptr;
             }
+            if (infolen > WSDATA_MAX_REQUEST_LEN) {
+                #define STRINGIFY_(x) #x
+                #define STRINGIFY(x)  STRINGIFY_(x)
+                LOG_EP("Request exceeded maximum of" STRINGIFY(WSDATA_MAX_REQUEST_LEN) " bytes");
+                #undef STRINGIFY
+                #undef STRINGIFY_
+            }
+            return;
+        }
+
+
+        if (index == 0) {
+            if (client->_tempObject) {
+                free(client->_tempObject);
+            }
+            client->_tempObject = malloc(infolen + 1);
         }
 
         if (client->_tempObject) {
-            memcpy((uint8_t *)(client->_tempObject) + index, data, len);
+            if (index + len <= infolen) {
+                memcpy((uint8_t *)(client->_tempObject) + index, data, len);
+            }
 
-            if (info->final) {
+            if (index + len == infolen) {
                 _clientRequest_t request;
+                // move client->_tempObject to request.requestData
                 request.requestData = (char *) client->_tempObject;
                 request.requestData[infolen] = 0;
                 client->_tempObject = nullptr;
