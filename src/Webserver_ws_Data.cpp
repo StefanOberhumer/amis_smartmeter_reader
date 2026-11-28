@@ -636,9 +636,11 @@ void WebserverWsDataClass::wsClientRequest(AsyncWebSocketClient *client, char* r
         // LittleFS hat in Wirklichkeit kein mkdir() und rmdir()
         // Es "erstellt" ein Verzeichnis automatisch, wenn ein Dateiname ein Verzeichnis enthält
         doc["r"] = (int) LittleFS.remove(p);
-        String buffer;
-        SERIALIZE_JSON_LOG(doc, buffer);
-        ws->text(client->id(), buffer);
+        if (client) {
+            String buffer;
+            SERIALIZE_JSON_LOG(doc, buffer);
+            ws->text(client->id(), buffer);
+        }
     } else if (strcmp(command, "clear") == 0) {
         LittleFS.remove(F("/config_general"));
         LittleFS.remove(F("/config_wifi"));
@@ -735,6 +737,9 @@ void WebserverWsDataClass::wsClientRequest(AsyncWebSocketClient *client, char* r
             }
         }
     } else if (!strcmp_P(command, PSTR("get-billingdataset"))) {
+        if (!client) {
+            return;
+        }
         String filename = AmisReader.getSerialNumber(); filename += "_vd.txt";
 
         // { "billingdataset" : { "filename":"xxxx.yyy", "size":12345, "cr":1234567, "mo":1234567 }}
