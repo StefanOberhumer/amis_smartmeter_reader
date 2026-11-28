@@ -121,7 +121,7 @@ def main():
                 sys.exit(11)
             return 0
 
-        for filename in os.listdir(directory):
+        for filename in sorted(os.listdir(directory)):
             if (not filename.endswith('.patch')):
                 continue
 
