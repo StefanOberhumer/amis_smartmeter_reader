@@ -1,0 +1,146 @@
+diff --git a/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.cpp b/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.cpp
+index 13abd8e..035564b 100644
+--- a/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.cpp
++++ b/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.cpp
+@@ -38,6 +38,18 @@
+ 
+ using namespace asyncsrv;
+ 
++// AMIS: length of the websocket frame header (needs at least 2 bytes)
++static size_t webSocketHeaderLen(const uint8_t* h) {
++  size_t len = 2;
++  if ((h[1] & 0x7F) == 126)
++    len += 2;
++  else if ((h[1] & 0x7F) == 127)
++    len += 8;
++  if (h[1] & 0x80)
++    len += 4;
++  return len;
++}
++
+ size_t webSocketSendFrameWindow(AsyncClient* client) {
+   if (!client || !client->canSend())
+     return 0;
+@@ -278,6 +290,7 @@ AsyncWebSocketClient::AsyncWebSocketClient(AsyncWebServerRequest* request, Async
+   _clientId = _server->_getNextId();
+   _status = WS_CONNECTED;
+   _pstate = 0;
++  _pheadLen = 0;
+   _lastMessageTime = millis();
+   _keepAlivePeriod = 0;
+   _client->setRxTimeout(0);
+@@ -501,7 +514,31 @@ void AsyncWebSocketClient::_onData(void* pbuf, size_t plen) {
+   uint8_t* data = (uint8_t*)pbuf;
+   while (plen > 0) {
+     if (!_pstate) {
++      // AMIS: the frame header may be split across TCP segments. The old code
++      // then read beyond the buffer and plen (size_t) wrapped around.
++      // Collect the header in _phead until it is complete.
+       const uint8_t* fdata = data;
++      size_t hlen = 0;
++      if (!_pheadLen && plen >= 2) {
++        hlen = webSocketHeaderLen(data);
++        // if ws.close() is called, Safari sends a close frame with plen 2 and masked bit set (but without mask)
++        if (hlen > plen && plen == 2 && (data[1] & 0x7F) == 0)
++          hlen = 2;
++      }
++      if (hlen && hlen <= plen) {
++        data += hlen;
++        plen -= hlen;
++      } else {
++        while (plen && (_pheadLen < 2 || _pheadLen < webSocketHeaderLen(_phead))) {
++          _phead[_pheadLen++] = *data++;
++          plen--;
++        }
++        if (_pheadLen < 2 || _pheadLen < webSocketHeaderLen(_phead))
++          return; // wait for the rest of the header
++        fdata = _phead;
++        hlen = _pheadLen;
++        _pheadLen = 0;
++      }
+ 
+       _pinfo.index = 0;
+       _pinfo.final = (fdata[0] & 0x80) != 0;
+@@ -513,29 +550,26 @@ void AsyncWebSocketClient::_onData(void* pbuf, size_t plen) {
+       // log_d("WS[%" PRIu32 "]: _status = %" PRIu32, _clientId, _status);
+       // log_d("WS[%" PRIu32 "]: _pinfo: index: %" PRIu64 ", final: %" PRIu8 ", opcode: %" PRIu8 ", masked: %" PRIu8 ", len: %" PRIu64, _clientId, _pinfo.index, _pinfo.final, _pinfo.opcode, _pinfo.masked, _pinfo.len);
+ 
+-      data += 2;
+-      plen -= 2;
+-
+-      if (_pinfo.len == 126 && plen >= 2) {
++      size_t hpos = 2;
++      if (_pinfo.len == 126) {
+         _pinfo.len = fdata[3] | (uint16_t)(fdata[2]) << 8;
+-        data += 2;
+-        plen -= 2;
+-
+-      } else if (_pinfo.len == 127 && plen >= 8) {
++        hpos += 2;
++      } else if (_pinfo.len == 127) {
+         _pinfo.len = fdata[9] | (uint16_t)(fdata[8]) << 8 | (uint32_t)(fdata[7]) << 16 | (uint32_t)(fdata[6]) << 24 | (uint64_t)(fdata[5]) << 32 | (uint64_t)(fdata[4]) << 40 | (uint64_t)(fdata[3]) << 48 | (uint64_t)(fdata[2]) << 56;
+-        data += 8;
+-        plen -= 8;
++        hpos += 8;
+       }
+ 
+-      if (_pinfo.masked && plen >= 4) { // if ws.close() is called, Safari sends a close frame with plen 2 and masked bit set. We must not decrement plen which is already 0.
+-        memcpy(_pinfo.mask, data, 4);
+-        data += 4;
+-        plen -= 4;
++      if (_pinfo.masked && hlen >= hpos + 4) {
++        memcpy(_pinfo.mask, fdata + hpos, 4);
+       }
+     }
+ 
+     const size_t datalen = std::min((size_t)(_pinfo.len - _pinfo.index), plen);
+-    const auto datalast = data[datalen];
++    // AMIS: data[datalen] is beyond the received buffer if datalen == plen.
++    // Saving and restoring it there could undo heap changes done by the event
++    // handler (e.g. malloc() of an adjacent block) -> heap corruption.
++    const bool restoreLast = datalen < plen;
++    const uint8_t datalast = restoreLast ? data[datalen] : 0;
+ 
+     if (_pinfo.masked) {
+       for (size_t i = 0; i < datalen; i++)
+@@ -558,11 +592,15 @@ void AsyncWebSocketClient::_onData(void* pbuf, size_t plen) {
+     } else if ((datalen + _pinfo.index) == _pinfo.len) {
+       _pstate = 0;
+       if (_pinfo.opcode == WS_DISCONNECT) {
+-        if (datalen) {
++        if (datalen >= 2) {
+           uint16_t reasonCode = (uint16_t)(data[0] << 8) + data[1];
+-          char* reasonString = (char*)(data + 2);
+           if (reasonCode > 1001) {
+-            _server->_handleEvent(this, WS_EVT_ERROR, (void*)&reasonCode, (uint8_t*)reasonString, strlen(reasonString));
++            // AMIS: the reason is not null terminated -> strlen() read beyond the buffer
++            char reasonString[124];
++            const size_t reasonLen = std::min(datalen - 2, sizeof(reasonString) - 1);
++            memcpy(reasonString, data + 2, reasonLen);
++            reasonString[reasonLen] = 0;
++            _server->_handleEvent(this, WS_EVT_ERROR, (void*)&reasonCode, (uint8_t*)reasonString, reasonLen);
+           }
+         }
+         if (_status == WS_DISCONNECTING) {
+@@ -595,7 +633,7 @@ void AsyncWebSocketClient::_onData(void* pbuf, size_t plen) {
+     }
+ 
+     // restore byte as _handleEvent may have added a null terminator i.e., data[len] = 0;
+-    if (datalen)
++    if (restoreLast)
+       data[datalen] = datalast;
+ 
+     data += datalen;
+diff --git a/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.h b/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.h
+index 671c866..9d8bfa9 100644
+--- a/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.h
++++ b/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.h
+@@ -161,6 +161,8 @@ class AsyncWebSocketClient {
+ 
+     uint8_t _pstate;
+     AwsFrameInfo _pinfo;
++    uint8_t _phead[14]; // AMIS: frame header split across TCP segments
++    uint8_t _pheadLen;
+ 
+     uint32_t _lastMessageTime;
+     uint32_t _keepAlivePeriod;

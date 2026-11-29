@@ -684,10 +684,10 @@
                   <option value="0">Shelly Pro EM-50 (Port 2223)</option>
                   <option value="1">Shelly EM Gen3 (Port 2222)</option>
                   <option value="2">Shelly Pro 3EM (Port 2220)</option>
-                  <option value="3">Shelly Pro 3EM (Port 1010, Firmware Version <=224)</option>
+                  <option value="3">Shelly Pro 3EM (Port 1010, Firmware Version &lt;=224)</option>
               </select>
           <div class="pure-u-1 hint">
-            Es gibt mehrere Shelly's die ähnlich arbeiten und emuliert werden können. Bei Verwendung von Shelly Pro 3EM: Ist die Firmware der Batterie <= 224, den entsprechenden Eintrag wählen.
+            Es gibt mehrere Shelly's die ähnlich arbeiten und emuliert werden können. Bei Verwendung von Shelly Pro 3EM: Ist die Firmware der Batterie &lt;= 224, den entsprechenden Eintrag wählen.
             Der in den Klammern angegebene UDP Port muss per UDP Broadcast im Netzwerk/Router weitergeleitet werden können.
             Die Auswahl gilt für beide Emulationen (UDP und HTTP), bei HTTP legt sie fest, als welches Gerät sich der Reader im Netzwerk meldet.
             <br>
@@ -902,12 +902,16 @@
           <br>
           <div class="pure-g hist">
             <div class="pure-u-1">
+              <h3>Version 1.7.1</h3>
+              ESPAsyncWebServer und ESPAsyncTCP Fixes welche die Stabilität verbessern sollten.<br>
+              Rechtschreibfehler in der Versionsinfo ausgebessert.<br>
+              Kleine Fixes im Developmentbereich.<br>
               <h3>Version 1.7.0</h3>
               Überarbeitung des Speichern von Reboots ausgelöst durch Ausnahmen.<br>
               Daten von der seriellen Schnittstelle werden öfters abgeholt, um Overflows zu vermeiden.<br>
               <h3>Version 1.6.9</h3>
-              Upgrade ESPAsyncWebServer von 3.6.0 to 3.6.2.<br>
-              Korrektur Import historischer Viertelstundenhöchstverbrauchswerte: Der Siemens Zähler speichert die Höstwerte mit Ende der Viertelstunde, AMIS-Leser jedoch mit dem Beginn.<br>
+              Upgrade ESPAsyncWebServer von 3.6.0 auf 3.6.2.<br>
+              Korrektur Import historischer Viertelstundenhöchstverbrauchswerte: Der Siemens Zähler speichert die Höchstwerte mit Ende der Viertelstunde, AMIS-Leser jedoch mit dem Beginn.<br>
               <h3>Version 1.6.8</h3>
               Verbesserung Webseite, siehe auch <a href="https://github.com/mgerhard74/amis_smartmeter_reader/pull/80">PR #80</a> (Danke Klaus)<br>
               <h3>Version 1.6.7</h3>
@@ -928,7 +932,7 @@
               Update ArduinoJson von 6.21.5 auf 6.21.6.<br>
               <h3>Version 1.6.5</h3>
               Weitere Stabilitätsverbesserungen eingefügt.<br>
-              Upload des littelfs entfernt (wird nicht mehr benötigt).<br>
+              Upload des LittleFs entfernt (wird nicht mehr benötigt).<br>
               Alle Webzugriffe honorieren nun Username/Passwort.<br>
               Falls noch keine Uhrzeit gesetzt ist, wird diese beim Webzugriff mit der des Browsers synchronisiert.<br>
               Höchster Viertelstundenverbrauch aktuelles Monat und Vormonat:<br>
@@ -943,7 +947,7 @@
               Fix für Internetausfall in Verbindung mit aktivem Thingspeak Upload <a href="https://github.com/mgerhard74/amis_smartmeter_reader/issues/64">Issue #64</a><br>
               <h3>Version 1.6.1</h3>
               Logging verringert:<br>
-              - Uhrzeitsyncronisation wird nur geloggt, wenn Differenz größer als eine Sekunde.<br>
+              - Uhrzeitsynchronisation wird nur geloggt, wenn Differenz größer als eine Sekunde.<br>
               - MQTT, ThingSpeak und WiFi: Es werden nur 2 Fehlversuche im Log protokolliert.<br>
               <h3>Version 1.6.0</h3>
               Fix von <a href="https://github.com/mgerhard74/amis_smartmeter_reader/issues/57">Issue #57</a>: MQTT Connection unstable since 1.5.9<br>
@@ -959,17 +963,17 @@
               Wifi, MQTT und ThingSpeak: Verbindungsversuche werden nach 3 Fehlschlägen nicht mehr protokolliert.<br>
               ThingSpeak Upload prüft vor dem Senden jetzt wirklich, ob überhaupt eine Netzwerkverbindung besteht. ;-)<br>
               Shellysimulator wird vor einem Reboot bzw während eines Updates gestoppt.<br>
-              Systemaufraufe ausgelagert, um den internen Speicher und Stack zu schonen. Das sollte mehr Stabilität bringen.<br>
+              Systemaufrufe ausgelagert, um den internen Speicher und Stack zu schonen. Das sollte mehr Stabilität bringen.<br>
               Detailanzeige Speicher- und Stackverbrauch im Developer-Mode.<br>
               Update ArduinoJson von 5.13.4 auf 6.21.1.<br>
               Update AsyncMqttClient auf die aktuelle development Version.<br>
               <h3>Version 1.5.8</h3>
               Im AP-Modus (wenn Jumper gesetzt), wird nun zumindest der AMIS-Key gelesen, damit der Zähler auch einfach "nur" im AP-Modus betrieben werden kann.<br>
-              Webserverdateien werden direkt aus der Firmware übertragen und nicht mehr im Filesystem abgelegt. Das sollte Probleme mit dem Bowser Cache beseitigen.<br>
+              Webserverdateien werden direkt aus der Firmware übertragen und nicht mehr im Filesystem abgelegt. Das sollte Probleme mit dem Browser Cache beseitigen.<br>
               Bei der WiFi Verbindung kann der Kanal gewählt werden.<br>
               In der Auflistung vorhandener WLANs werden die MAC Adressen der Gegenstelle (BSSID) angezeigt.<br>
               Anzeige des Logs verbessert. Ev Browsercache löschen notwendig.<br>
-              Zählersyncronisation verbessert.<br>
+              Zählersynchronisation verbessert.<br>
               MQTT Verbindungsversuche nur wenn WiFi Verbindung vorhanden.<br>
               ThingSpeak Upload prüft vor dem Senden, ob überhaupt eine Netzwerkverbindung besteht.<br>
               Zur besseren Fehleranalyse werden mehr Exceptioninformationen gespeichert.<br>
@@ -1046,7 +1050,7 @@
               Ein Verbraucher kann nun direkt über eine Wifi Steckdose geschalten werden. Die Steckdose muss über einen http Aufruf schaltbar sein - zB Tasmota kompatible Steckdosen.<br>
               zB: Verbraucher hat 500Watt Leistungsaufnahme. "Ein" unter -500Watt (Einspeisung), "Aus" über 10Watt (Bezug). Schaltvorgang alle 5sec.<br>
               <h3>Version 1.2.9</h3>
-              Per ModbusTCP kann nur auch direkt die Adresse 40097 für den Saldo (32Bit sw. float) abgefragt werden.<br>
+              Per ModbusTCP kann nun auch direkt die Adresse 40097 für den Saldo (32Bit sw. float) abgefragt werden.<br>
               <h3>Version 1.2.8</h3>
               Diverse kleine Verbesserungen (Webserverzugriff). Details auf Github (<a href="https://github.com/mgerhard74/amis_smartmeter_reader/pull/2">pull request #2</a>) <br>
               <h3>Version 1.2.7</h3>
@@ -1072,9 +1076,9 @@
               <h3>Version 1.2.3</h3>
               Verbesserungen der Datenauswertung:<br>
               Der Saldo (Bezug - Lieferung) wird in der Grafik dargestellt. Diese Berechnung funktioniert auch für ältere Daten, da sie erst zur Laufzeit durchgeführt wird.<br>
-              Das Rest-API wurde um diesen Saldo erweitert, was für Anwendungen die den Überschuß benötigen vorteilhaft ist. Siehe Einstellungen/Algemein.
+              Das Rest-API wurde um diesen Saldo erweitert, was für Anwendungen die den Überschuß benötigen vorteilhaft ist. Siehe Einstellungen/Allgemein.
               <h3>Version 1.2.2</h3>
-              ThingsPeak ändert wieder einmal sein API, MQTT wird auf Secure MQTT umgestellt. Da der dafür notwendige Aufwand für einen ESP8266 ziemlich hoch ist, werden die Daten jetzt per HTTP gesendet.
+              ThingSpeak ändert wieder einmal sein API, MQTT wird auf Secure MQTT umgestellt. Da der dafür notwendige Aufwand für einen ESP8266 ziemlich hoch ist, werden die Daten jetzt per HTTP gesendet.
               Kleine Bugs behoben.
               Update betrifft firmware.bin, index.html.
               <br>
@@ -1109,7 +1113,7 @@
               Wenn das Modul selbst als Access-Point auftritt (Jumper gesetzt), blinkt die LED. Die Netzwerkkennung (SSID) ist dann "ESP8266_AP",
               die Verbindung kann unter 192.168.4.1 aufgebaut werden.<br>
               <h3>Version 1.1.0</h3>
-              Der Datenabruf von ThingSpeak musste geändert werden, weil die bisherige Methhode mit jsonp nicht mehr unterstützt wird.
+              Der Datenabruf von ThingSpeak musste geändert werden, weil die bisherige Methode mit jsonp nicht mehr unterstützt wird.
               Durch die Änderung des API können sehr restriktive Webbrowser u.U. keine Daten mehr abrufen.<br>
               Die gesamte Oberfläche wurde neu gestaltet, im Hintergrund laufen jetzt alle Vorgänge asynchron ab. Die Betriebssicherheit
               sollte dadurch noch besser werden.
@@ -1152,14 +1156,14 @@
         <p><button class="pure-button button-dev button-dev-send-json">Senden</button></p><br>
         <hr>
         <h2>Logfile</h2>
-        <p><a href="/eventlog.json" target=”_blank”>Logfile /eventlog.json<a></p>
-        <p><a href="/eventlog.prev1.json" target=”_blank”>Logfile - 1 /eventlog.prev1.json<a></p>
-        <p><a href="/eventlog.prev2.json" target=”_blank”>Logfile - 2 /eventlog.prev2.json<a></p>
+        <p><a href="/eventlog.json" target="_blank">Logfile /eventlog.json<a></p>
+        <p><a href="/eventlog.prev1.json" target="_blank">Logfile - 1 /eventlog.prev1.json<a></p>
+        <p><a href="/eventlog.prev2.json" target="_blank">Logfile - 2 /eventlog.prev2.json<a></p>
         <hr>
         <h2>Configs</h2>
-        <p><a href="/config_general" target=”_blank”>Konfiguration /config_general<a></p>
-        <p><a href="/config_wifi" target=”_blank”>Konfiguration /config_wifi<a></p>
-        <p><a href="/config_mqtt" target=”_blank”>Konfiguration /config_mqtt<a></p>
+        <p><a href="/config_general" target="_blank">Konfiguration /config_general<a></p>
+        <p><a href="/config_wifi" target="_blank">Konfiguration /config_wifi<a></p>
+        <p><a href="/config_mqtt" target="_blank">Konfiguration /config_mqtt<a></p>
         <hr>
         <h2>Upgrade</h2>
         <p><a href="/upgrade">Link zur Upgrade-Site<a></p><br>

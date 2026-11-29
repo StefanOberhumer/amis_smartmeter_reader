@@ -1,0 +1,50 @@
+diff --git a/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.cpp b/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.cpp
+index e1df50a..13abd8e 100644
+--- a/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.cpp
++++ b/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/AsyncWebSocket.cpp
+@@ -1233,7 +1233,9 @@ AsyncWebSocketResponse::AsyncWebSocketResponse(const String& key, AsyncWebSocket
+ 
+ void AsyncWebSocketResponse::_respond(AsyncWebServerRequest* request) {
+   if (_state == RESPONSE_FAILED) {
+-    request->client()->close(true);
++    // AMIS: close(true) deletes the request synchronously but the caller
++    // still accesses it afterwards (use after free) -> close deferred
++    request->client()->close();
+     return;
+   }
+   String out;
+diff --git a/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/WebRequest.cpp b/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/WebRequest.cpp
+index 5fd39bb..8dfe288 100644
+--- a/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/WebRequest.cpp
++++ b/.pio/libdeps/$$$env$$$/ESPAsyncWebServer/src/WebRequest.cpp
+@@ -107,6 +107,12 @@ void AsyncWebServerRequest::_onData(void* buf, size_t len) {
+         _temp.concat(str);
+         _temp.trim();
+         _parseLine();
++        if (_parseState == PARSE_REQ_FAIL) {
++          // AMIS: abort() deletes this request (and the client) via the
++          // disconnect callback - so it must be the very last action here
++          _client->abort();
++          return;
++        }
+         if (++i < len) {
+           // Still have more buffer to process
+           buf = str + i;
+@@ -588,15 +594,15 @@ void AsyncWebServerRequest::_parseMultipartPostByte(uint8_t data, bool last) {
+ 
+ void AsyncWebServerRequest::_parseLine() {
+   if (_parseState == PARSE_REQ_START) {
++    // AMIS: do not abort() here - the caller _onData() aborts the
++    // connection on PARSE_REQ_FAIL (abort() deletes this request!)
+     if (!_temp.length()) {
+       _parseState = PARSE_REQ_FAIL;
+-      _client->abort();
+     } else {
+       if (_parseReqHead()) {
+         _parseState = PARSE_REQ_HEADERS;
+       } else {
+         _parseState = PARSE_REQ_FAIL;
+-        _client->abort();
+       }
+     }
+     return;
